@@ -1,0 +1,57 @@
+{% load static cafe_extras %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}Welcome{% endblock %} - Bean &amp; Brew</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body data-cart-url="{% url 'api_cart_add' %}">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="{% url 'home' %}">&#9749; Bean &amp; Brew</a>
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="mainNav">&#9776;</button>
+    {% with current=request.resolver_match.url_name %}
+    <nav class="nav" id="mainNav" aria-label="Main">
+      <a href="{% url 'home' %}" {% if current == 'home' %}class="active"{% endif %}>Home</a>
+      <a href="{% url 'menu_list' %}" {% if current == 'menu_list' %}class="active"{% endif %}>Menu</a>
+      {% if is_admin %}
+        <a href="{% url 'admin_dashboard' %}" {% if current == 'admin_dashboard' %}class="active"{% endif %}>Dashboard</a>
+        <a href="{% url 'order_list' %}" {% if current == 'order_list' %}class="active"{% endif %}>Orders</a>
+        <a href="{% url 'master_list' 'ingredients' %}">Inventory</a>
+        <a href="{% url 'master_list' 'suppliers' %}">Suppliers</a>
+        <a href="{% url 'master_list' 'categories' %}">Categories</a>
+        <a href="{% url 'master_list' 'employees' %}">Staff</a>
+      {% elif is_customer %}
+        <a href="{% url 'customer_dashboard' %}" {% if current == 'customer_dashboard' %}class="active"{% endif %}>Dashboard</a>
+        <a href="{% url 'order_list' %}" {% if current == 'order_list' %}class="active"{% endif %}>My Orders</a>
+        <a href="{% url 'cart' %}" {% if current == 'cart' %}class="active"{% endif %}>Cart <span class="pill cart-count">{{ cart_count }}</span></a>
+      {% endif %}
+      <span class="spacer"></span>
+      {% if user.is_authenticated %}
+        <a href="{% url 'profile' %}" class="who">&#128100; {{ user.username }}{% if is_admin %} (Admin){% endif %}</a>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="btn-secondary btn-sm">Logout</button></form>
+      {% else %}
+        <a href="{% url 'login' %}" {% if current == 'login' %}class="active"{% endif %}>Login</a>
+        <a href="{% url 'signup' %}" {% if current == 'signup' %}class="active"{% endif %}>Sign up</a>
+      {% endif %}
+    </nav>
+    {% endwith %}
+  </div>
+</header>
+
+{% if messages %}
+<div class="messages" role="status">
+  {% for message in messages %}
+  <div class="message {{ message.tags }}"><span>{{ message }}</span><button type="button" aria-label="Dismiss">&times;</button></div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<main id="content">{% block content %}{% endblock %}</main>
+<footer class="site-footer">&copy; 2026 Bean &amp; Brew Cafe &middot; Order &amp; Inventory Management System</footer>
+<script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

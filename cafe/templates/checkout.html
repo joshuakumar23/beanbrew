@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% load cafe_extras %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Checkout</h1></div>
+<div class="grid grid-2">
+  <section class="card"><h3>Order summary</h3>
+    <div class="table-wrap"><table><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Subtotal</th></tr></thead><tbody>
+    {% for l in lines %}<tr><td>{{ l.item.name }}</td><td class="num">{{ l.qty }}</td><td class="num">{{ l.subtotal|money }}</td></tr>{% endfor %}
+    </tbody><tfoot><tr><th colspan="2" class="num">Total</th><th class="num">{{ total|money }}</th></tr></tfoot></table></div>
+  </section>
+  <section class="card"><h3>Details</h3>
+    <form method="post" novalidate>{% csrf_token %}{% include '_form_fields.html' %}
+      <div class="actions"><button type="submit">Place order</button><a class="btn btn-light" href="{% url 'cart' %}">Back to cart</a></div>
+    </form>
+  </section>
+</div>
+{% endblock %}

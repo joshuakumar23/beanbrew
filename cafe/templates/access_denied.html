@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Access denied{% endblock %}
+{% block content %}
+<div class="card form-narrow center">
+  <h2>403 &mdash; Access denied</h2>
+  <p>Your account does not have permission to open this page.</p>
+  <p><a class="btn" href="{% url 'home' %}">Go to home</a></p>
+</div>
+{% endblock %}

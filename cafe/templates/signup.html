@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<div class="card form-narrow">
+  <h2>Create your account</h2>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include '_form_fields.html' %}
+    <button type="submit">Sign up</button>
+  </form>
+  <p style="margin-top:1rem"><a href="{% url 'login' %}">Already registered? Login</a></p>
+</div>
+{% endblock %}

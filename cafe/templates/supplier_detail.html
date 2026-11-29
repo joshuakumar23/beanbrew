@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}{{ supplier.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ supplier.name }}</h1><a class="btn btn-light" href="{% url 'master_list' 'suppliers' %}">&larr; All suppliers</a></div>
+<p class="muted">{{ supplier.city }} &middot; {{ supplier.phone }} &middot; {{ supplier.email }}</p>
+<div class="grid grid-2">
+  <section class="card"><h3>Upload a document</h3>
+    <p class="muted">Invoices or contracts &mdash; PDF, DOCX or TXT, up to 2 MB.</p>
+    <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{% include '_form_fields.html' %}<button type="submit">Upload</button></form>
+  </section>
+  <section class="card"><h3>Ingredients supplied</h3>
+    <ul>{% for i in ingredients %}<li>{{ i.name }} &mdash; {{ i.stock_quantity }} {{ i.unit }} in stock</li>{% empty %}<li>None yet.</li>{% endfor %}</ul>
+  </section>
+</div>
+<section class="card" style="margin-top:1rem"><h3>Uploaded documents</h3>
+  <div class="table-wrap"><table><thead><tr><th>Title</th><th>Uploaded</th><th>By</th><th>Actions</th></tr></thead><tbody>
+  {% for d in documents %}<tr><td>{{ d.title }}</td><td>{{ d.uploaded_at|date:"d M Y, H:i" }}</td><td>{{ d.uploaded_by.username|default:"-" }}</td>
+    <td><div class="actions"><a class="btn btn-light btn-sm" href="{{ d.uploaded_file.url }}" target="_blank" rel="noopener">View / Download</a>
+    <form class="inline" method="post" action="{% url 'document_delete' d.pk %}" data-confirm="Delete this document?">{% csrf_token %}<button class="btn-danger btn-sm" type="submit">Delete</button></form></div></td></tr>
+  {% empty %}<tr><td colspan="4" class="empty">No documents uploaded.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}{% load cafe_extras %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Administrator dashboard</h1>
+  <div class="actions"><a class="btn" href="{% url 'menu_add' %}">+ Menu item</a><a class="btn btn-light" href="{% url 'order_list' %}">All orders</a></div></div>
+
+<div class="stats">
+  <div class="stat"><b>{{ order_count }}</b><span>Total orders</span></div>
+  <div class="stat"><b>{{ active_orders }}</b><span>Active orders</span></div>
+  <div class="stat"><b>{{ revenue|money }}</b><span>Revenue (completed)</span></div>
+  <div class="stat"><b>{{ menu_count }}</b><span>Menu items</span></div>
+  <div class="stat"><b>{{ customer_count }}</b><span>Customers</span></div>
+</div>
+
+<div class="grid grid-2">
+  <section class="card"><h3>Orders by status</h3>
+    <div class="bars">{% for s in status_counts %}
+      <div class="bar-row"><span><span class="badge badge-{{ s.status|lower }}">{{ s.status }}</span></span>
+        <div class="bar-track"><div class="bar-fill" style="width: {% widthratio s.n order_count 100 %}%"></div></div><b>{{ s.n }}</b></div>
+    {% endfor %}</div>
+  </section>
+  <section class="card"><h3>Top selling items</h3>
+    <div class="table-wrap"><table><thead><tr><th>Item</th><th class="num">Qty sold</th></tr></thead><tbody>
+    {% for i in top_items %}<tr><td>{{ i.name }}</td><td class="num">{{ i.sold }}</td></tr>{% empty %}<tr><td colspan="2">No sales yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+</div>
+
+<section class="card" style="margin-top:1rem"><h3>Low stock alerts</h3>
+  <div class="table-wrap"><table><thead><tr><th>Ingredient</th><th class="num">In stock</th><th class="num">Reorder at</th><th>Supplier</th><th></th></tr></thead><tbody>
+  {% for i in low_stock %}<tr><td>{{ i.name }}</td><td class="num"><span class="badge badge-low">{{ i.stock_quantity }} {{ i.unit }}</span></td>
+    <td class="num">{{ i.reorder_level }} {{ i.unit }}</td><td>{{ i.supplier }}</td><td><a href="{% url 'master_edit' 'ingredients' i.pk %}">Update stock</a></td></tr>
+  {% empty %}<tr><td colspan="5">All ingredients are above their reorder level.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+
+<section class="card" style="margin-top:1rem"><h3>Recent orders</h3>
+  <div class="table-wrap"><table><thead><tr><th>#</th><th>Customer</th><th>Placed</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for o in recent_orders %}<tr><td>{{ o.pk }}</td><td>{{ o.customer.username }}</td><td>{{ o.created_at|date:"d M Y, H:i" }}</td>
+    <td><span class="badge badge-{{ o.status|lower }}">{{ o.status }}</span></td><td><a href="{% url 'order_detail' o.pk %}">View</a></td></tr>
+  {% empty %}<tr><td colspan="5">No orders yet.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+
+<section class="card" style="margin-top:1rem"><h3>Registered users &amp; roles</h3>
+  <div class="table-wrap"><table><thead><tr><th>Username</th><th>E-mail</th><th>Role</th><th>Joined</th></tr></thead><tbody>
+  {% for u in users %}<tr><td>{{ u.username }}</td><td>{{ u.email }}</td>
+    <td>{% if u.is_superuser %}Superuser{% endif %}{% for g in u.groups.all %}{% if u.is_superuser %}, {% endif %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+    <td>{{ u.date_joined|date:"d M Y" }}</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

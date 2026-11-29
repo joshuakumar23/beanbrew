@@ -1,0 +1,90 @@
+erDiagram
+    AUTH_USER ||--o| CUSTOMER_PROFILE : "has (1:1)"
+    AUTH_USER ||--o{ ORDER : places
+    AUTH_USER |o--o{ SUPPLIER_DOCUMENT : uploads
+    CATEGORY ||--o{ MENU_ITEM : classifies
+    MENU_ITEM ||--o{ RECIPE : "is made from"
+    INGREDIENT ||--o{ RECIPE : "is used in"
+    SUPPLIER ||--o{ INGREDIENT : supplies
+    SUPPLIER ||--o{ SUPPLIER_DOCUMENT : "has documents"
+    ORDER ||--|{ ORDER_ITEM : contains
+    MENU_ITEM ||--o{ ORDER_ITEM : "is sold as"
+
+    AUTH_USER {
+        int id PK
+        varchar username UK
+        varchar email
+        varchar password
+    }
+    CUSTOMER_PROFILE {
+        int id PK
+        int user_id FK "UK"
+        varchar phone
+        varchar city "DEFAULT Bengaluru"
+    }
+    CATEGORY {
+        int id PK
+        varchar name UK
+        varchar description
+    }
+    MENU_ITEM {
+        int id PK
+        varchar name UK
+        int category_id FK
+        decimal price "CHECK price > 0"
+        text description
+        bool is_available "DEFAULT 1"
+        datetime created_at
+    }
+    SUPPLIER {
+        int id PK
+        varchar name UK
+        varchar phone
+        varchar email UK
+        varchar city "DEFAULT Bengaluru"
+    }
+    INGREDIENT {
+        int id PK
+        varchar name UK
+        varchar unit "DEFAULT kg"
+        decimal stock_quantity "CHECK >= 0"
+        decimal reorder_level "CHECK >= 0"
+        int supplier_id FK
+    }
+    RECIPE {
+        int id PK
+        int menu_item_id FK
+        int ingredient_id FK
+        decimal quantity_required "CHECK > 0"
+    }
+    SUPPLIER_DOCUMENT {
+        int id PK
+        int supplier_id FK
+        varchar title
+        varchar uploaded_file
+        datetime uploaded_at
+        int uploaded_by_id FK
+    }
+    ORDER {
+        int id PK
+        int customer_id FK
+        varchar status "CHECK in 5 values, DEFAULT Pending"
+        varchar order_type "DEFAULT Dine-in"
+        varchar notes
+        datetime created_at
+    }
+    ORDER_ITEM {
+        int id PK
+        int order_id FK
+        int menu_item_id FK
+        int quantity "CHECK 1..20"
+        decimal unit_price "CHECK > 0"
+    }
+    EMPLOYEE {
+        int id PK
+        varchar name
+        varchar role "DEFAULT Barista"
+        decimal salary "CHECK salary > 0"
+        varchar email UK
+        date hire_date
+    }

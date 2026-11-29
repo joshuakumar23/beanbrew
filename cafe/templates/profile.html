@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<div class="card form-narrow">
+  <h2>My profile</h2>
+  <p class="muted">Username: <b>{{ user.username }}</b> &middot; E-mail: {{ user.email|default:"-" }}</p>
+  <form method="post" novalidate>{% csrf_token %}{% include '_form_fields.html' %}<button type="submit">Save profile</button></form>
+</div>
+{% endblock %}

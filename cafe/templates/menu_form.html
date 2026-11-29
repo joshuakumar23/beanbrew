@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}{% if item %}Edit{% else %}Add{% endif %} menu item{% endblock %}
+{% block content %}
+<div class="card form-wide">
+  <h2>{% if item %}Edit "{{ item.name }}"{% else %}Add a menu item{% endif %}</h2>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include '_form_fields.html' %}
+
+    <h3 style="margin-top:1.4rem">Recipe (ingredients used per serving)</h3>
+    <p class="muted">This fills the <b>Recipe</b> junction table (many-to-many between menu items and ingredients). When an order is completed, these quantities are deducted from stock.</p>
+    {{ formset.management_form }}
+    {% if formset.non_form_errors %}{{ formset.non_form_errors }}{% endif %}
+    {% for f in formset %}
+    <div class="formset-row">
+      {{ f.id }}
+      <div class="field" style="margin:0"><label for="{{ f.ingredient.id_for_label }}">Ingredient</label>{{ f.ingredient }}{{ f.ingredient.errors }}</div>
+      <div class="field" style="margin:0"><label for="{{ f.quantity_required.id_for_label }}">Quantity</label>{{ f.quantity_required }}{{ f.quantity_required.errors }}</div>
+      <div>{% if f.instance.pk %}<label>{{ f.DELETE }} Remove</label>{% endif %}</div>
+      {{ f.non_field_errors }}
+    </div>
+    {% endfor %}
+    <div class="actions" style="margin-top:1.2rem"><button type="submit">Save</button><a class="btn btn-light" href="{% url 'menu_list' %}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

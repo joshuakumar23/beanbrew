@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% load static cafe_extras %}
+{% block title %}Fresh Coffee, Fresh Moments{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Fresh Coffee, Fresh Moments</h1>
+  <p>Order your favourite coffee, snacks and desserts online. Bean &amp; Brew keeps every cup fresh and every kitchen stocked.</p>
+  <a class="btn" href="{% url 'menu_list' %}">Browse the menu</a>
+  {% if not user.is_authenticated %}<a class="btn btn-light" href="{% url 'signup' %}">Create an account</a>{% endif %}
+</section>
+
+<section style="margin-top:1.5rem">
+  <h2>Popular on our menu</h2>
+  <div class="grid grid-3">
+    {% for item in featured %}
+    <article class="card menu-card">
+      <div class="top"><h3>{{ item.name }}</h3><span class="price">{{ item.price|money }}</span></div>
+      <div><span class="chip">{{ item.category }}</span></div>
+      <p class="desc">{{ item.description }}</p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section style="margin-top:1.5rem">
+  <h2>Why choose us?</h2>
+  <div class="grid grid-3">
+    <div class="card feature"><img src="{% static 'images/coffee.jpg' %}" alt="Freshly brewed coffee"><h3>Fresh coffee</h3><p>Beans from Coorg estates, ground for every cup.</p></div>
+    <div class="card feature"><img src="{% static 'images/cake.jpg' %}" alt="Chocolate cake"><h3>Baked daily</h3><p>Cakes, muffins and croissants from our own kitchen.</p></div>
+    <div class="card feature"><div class="icon" aria-hidden="true">&#129489;&#8205;&#127859;</div><h3>Order your way</h3><p>Dine in, or order online and take it away.</p></div>
+  </div>
+</section>
+{% endblock %}

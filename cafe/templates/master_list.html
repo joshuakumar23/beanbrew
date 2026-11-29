@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% load cafe_extras %}
+{% block title %}{{ cfg.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ cfg.title }}</h1><a class="btn" href="{% url 'master_add' kind %}">+ Add {{ cfg.one|lower }}</a></div>
+<div class="table-wrap"><table>
+  <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}<th>Actions</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+  <tr>{% for c in row.cells %}<td>{{ c }}</td>{% endfor %}
+    <td><div class="actions">
+      {% if kind == 'suppliers' %}<a class="btn btn-light btn-sm" href="{% url 'supplier_detail' row.obj.pk %}">Documents</a>{% endif %}
+      {% if kind == 'ingredients' and row.obj.is_low %}<span class="badge badge-low">Low stock</span>{% endif %}
+      <a class="btn btn-light btn-sm" href="{% url 'master_edit' kind row.obj.pk %}">Edit</a>
+      <form class="inline" method="post" action="{% url 'master_delete' kind row.obj.pk %}" data-confirm="Delete {{ row.obj|escapejs }}?">{% csrf_token %}<button class="btn-danger btn-sm" type="submit">Delete</button></form>
+    </div></td></tr>
+  {% empty %}<tr><td colspan="{{ headers|length|add:1 }}" class="empty">Nothing here yet.</td></tr>{% endfor %}
+  </tbody></table></div>
+{% endblock %}
