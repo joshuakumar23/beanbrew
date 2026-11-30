@@ -22,7 +22,7 @@ Open http://127.0.0.1:8000/
 
 | Role | Username | Password |
 |---|---|---|
-| Admin | `admin` | `Admin@123` |
+| Admin | `admin` | `adminofbean@123` |
 | Customer | `ananya` (also rahul, meera, arjun, sneha, kiran) | `Customer@123` |
 
 Password-reset e-mails are printed in the terminal. Tests: `python manage.py test` (30 tests).
