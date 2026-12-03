@@ -404,7 +404,7 @@ MASTERS = {
                         cols=[("Name", "name"), ("Unit", "unit"), ("In stock", "stock_quantity"),
                               ("Reorder at", "reorder_level"), ("Supplier", "supplier")]),
     "employees": dict(model=Employee, form=EmployeeForm, title="Staff", one="Employee",
-                      cols=[("Name", "name"), ("Role", "role"), ("Salary", "salary"),
+                      cols=[("Photo", "photo"), ("Name", "name"), ("Role", "role"), ("Salary", "salary"),
                             ("E-mail", "email"), ("Hired", "hire_date")]),
 }
 
@@ -428,9 +428,12 @@ def master_list(request, kind):
 def master_edit(request, kind, pk=None):
     cfg = _master(kind)
     obj = get_object_or_404(cfg["model"], pk=pk) if pk else None
-    form = cfg["form"](request.POST or None, instance=obj)
+    form = cfg["form"](request.POST or None, request.FILES or None, instance=obj)
     if request.method == "POST" and form.is_valid():
-        form.save()
+        old_photo = getattr(cfg["model"].objects.filter(pk=obj.pk).first(), "photo", None) if obj else None
+        saved = form.save()
+        if old_photo and old_photo.name != getattr(saved, "photo", old_photo).name:
+            old_photo.delete(save=False)           # Lab 8: remove replaced/cleared image from /media/
         messages.success(request, f"{cfg['one']} saved.")
         return redirect("master_list", kind=kind)
     return render(request, "master_form.html", {"kind": kind, "cfg": cfg, "form": form, "obj": obj})
@@ -443,6 +446,8 @@ def master_delete(request, kind, pk):
     obj = get_object_or_404(cfg["model"], pk=pk)
     try:
         obj.delete()
+        if getattr(obj, "photo", None):
+            obj.photo.delete(save=False)           # Lab 8: remove the image file too
         messages.success(request, f"{cfg['one']} deleted.")
     except ProtectedError:
         messages.error(request, f"Cannot delete '{obj}': other records still depend on it.")

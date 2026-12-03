@@ -284,3 +284,45 @@ class UploadAndCrudTests(TestCase):
             self.assertEqual(self.client.get(reverse("master_add", args=[kind])).status_code, 200)
         self.assertEqual(self.client.get(reverse("master_list", args=["nope"])).status_code, 404)
         self.assertEqual(self.client.get(reverse("admin_dashboard")).status_code, 200)
+
+
+@override_settings(MEDIA_ROOT=TMP_MEDIA)
+class EmployeePhotoTests(TestCase):
+    """Lab 8: employee profile image upload / replace / remove / delete."""
+
+    def setUp(self):
+        make_world()
+        self.client.login(username="boss", password="Pass#12345")
+        self.add = reverse("master_add", args=["employees"])
+
+    def data(self, **extra):
+        d = {"name": "Asha", "role": "Barista", "salary": "20000", "email": "asha@x.com", "hire_date": "2025-01-01"}
+        d.update(extra)
+        return d
+
+    def test_upload_replace_remove_delete(self):
+        import os
+        from .models import Employee
+        self.assertEqual(self.client.post(self.add, self.data(photo=SimpleUploadedFile("a.png", b"p1"))).status_code, 302)
+        emp = Employee.objects.get(); first = emp.photo.path
+        self.assertTrue(os.path.exists(first))
+        edit = reverse("master_edit", args=["employees", emp.pk])
+        self.client.post(edit, self.data(photo=SimpleUploadedFile("b.jpg", b"p2")))      # replace
+        emp.refresh_from_db(); second = emp.photo.path
+        self.assertFalse(os.path.exists(first)); self.assertTrue(os.path.exists(second))
+        self.client.post(edit, self.data(**{"photo-clear": "on"}))                       # clear
+        emp.refresh_from_db()
+        self.assertFalse(emp.photo); self.assertFalse(os.path.exists(second))
+        self.client.post(edit, self.data(photo=SimpleUploadedFile("c.png", b"p3")))
+        emp.refresh_from_db(); third = emp.photo.path
+        self.client.post(reverse("master_delete", args=["employees", emp.pk]))           # delete
+        self.assertFalse(Employee.objects.exists()); self.assertFalse(os.path.exists(third))
+
+    def test_validation_and_list(self):
+        from .models import Employee
+        self.assertEqual(self.client.post(self.add, self.data(photo=SimpleUploadedFile("x.exe", b"x"))).status_code, 200)
+        big = SimpleUploadedFile("big.png", b"x" * (2 * 1024 * 1024 + 1))
+        self.assertEqual(self.client.post(self.add, self.data(photo=big)).status_code, 200)
+        self.assertFalse(Employee.objects.exists())
+        self.client.post(self.add, self.data(photo=SimpleUploadedFile("a.png", b"p1")))
+        self.assertContains(self.client.get(reverse("master_list", args=["employees"])), "employee_photos/")

@@ -21,7 +21,7 @@ from datetime import date
 from decimal import Decimal
 
 from django.contrib.auth.models import User
-from django.core.validators import RegexValidator
+from django.core.validators import FileExtensionValidator, RegexValidator
 from django.db import models
 from django.db.models import F, Q, Sum
 from django.db.models.functions import Coalesce
@@ -261,6 +261,11 @@ class Employee(models.Model):
     salary = models.DecimalField(max_digits=10, decimal_places=2)
     email = models.EmailField(unique=True)
     hire_date = models.DateField(default=date.today)
+    # Lab 8: staff profile image, saved in MEDIA_ROOT/employee_photos/
+    photo = models.FileField(
+        upload_to="employee_photos/", blank=True,
+        validators=[FileExtensionValidator(["jpg", "jpeg", "png", "webp", "gif"])],
+    )
 
     class Meta:
         ordering = ["name"]

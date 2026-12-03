@@ -6,7 +6,7 @@
   <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}<th>Actions</th></tr></thead>
   <tbody>
   {% for row in rows %}
-  <tr>{% for c in row.cells %}<td>{{ c }}</td>{% endfor %}
+  <tr>{% for c in row.cells %}<td>{% if kind == 'employees' and forloop.first %}{% if c %}<img src="{{ c.url }}" class="avatar avatar-sm" alt="Photo of {{ row.obj.name }}">{% else %}&ndash;{% endif %}{% else %}{{ c }}{% endif %}</td>{% endfor %}
     <td><div class="actions">
       {% if kind == 'suppliers' %}<a class="btn btn-light btn-sm" href="{% url 'supplier_detail' row.obj.pk %}">Documents</a>{% endif %}
       {% if kind == 'ingredients' and row.obj.is_low %}<span class="badge badge-low">Low stock</span>{% endif %}

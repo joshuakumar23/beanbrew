@@ -3,7 +3,7 @@
 {% block content %}
 <div class="card form-narrow">
   <h2>{% if obj %}Edit {{ cfg.one|lower }}{% else %}Add {{ cfg.one|lower }}{% endif %}</h2>
-  <form method="post" novalidate>{% csrf_token %}{% include '_form_fields.html' %}
+  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{% include '_form_fields.html' %}
     <div class="actions"><button type="submit">Save</button><a class="btn btn-light" href="{% url 'master_list' kind %}">Cancel</a></div></form>
 </div>
 {% endblock %}

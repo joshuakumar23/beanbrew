@@ -132,3 +132,6 @@ td.num, th.num { text-align: right; }
   th, td { padding: .5rem .55rem; font-size: .9rem; }
 }
 @media (prefers-reduced-motion: no-preference) { .card, .btn, button { transition: box-shadow .15s, background .15s; } .card:hover { box-shadow: 0 4px 16px rgba(62,39,35,.16); } }
+
+.avatar { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 3px solid var(--line); display: block; margin: .5rem 0 1rem; }
+.avatar-sm { width: 44px; height: 44px; margin: 0; border-width: 2px; }

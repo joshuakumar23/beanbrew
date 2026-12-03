@@ -66,9 +66,19 @@ class IngredientForm(forms.ModelForm):
 class EmployeeForm(forms.ModelForm):
     class Meta:
         model = Employee
-        fields = ["name", "role", "salary", "email", "hire_date"]
+        fields = ["name", "role", "salary", "email", "hire_date", "photo"]
+        labels = {"photo": "Profile image"}
         widgets = {"hire_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
-                   "salary": forms.NumberInput(attrs={"step": "0.01", "min": "0.01"})}
+                   "salary": forms.NumberInput(attrs={"step": "0.01", "min": "0.01"}),
+                   "photo": forms.ClearableFileInput(attrs={"accept": "image/*"})}
+
+    MAX_BYTES = 2 * 1024 * 1024
+
+    def clean_photo(self):
+        f = self.cleaned_data.get("photo")
+        if f and hasattr(f, "size") and f.size > self.MAX_BYTES:
+            raise forms.ValidationError("Image size must not exceed 2 MB.")
+        return f
 
 
 class SupplierDocumentForm(forms.ModelForm):
